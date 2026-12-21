@@ -4,6 +4,6 @@
   This file is safe to publish: use the Project URL and anon/public key only.
   NEVER put a service_role key or database password in this file.
 */
-window.SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-window.SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
+window.SUPABASE_URL = "https://ooypamapzupmlhzjlnba.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_GmU6N5yj6nnEYcVuataBgA_b6QZRexE";
 window.WHATSAPP_NUMBERS = ["918950670381", "919416137414"];
