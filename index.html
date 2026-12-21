@@ -30,9 +30,11 @@
       <div class="hero-points"><span>✓ Well-maintained cars</span><span>✓ Affordable daily rates</span><span>✓ Easy WhatsApp booking</span></div>
       <a class="button button-gold" href="#cars">Explore Cars <span>→</span></a>
     </div>
-    <div class="hero-art">
-  <img src="hero-cars.png" alt="Shiv Gourakhnath rental cars">
-</div>
+    <div class="hero-art" aria-label="Car rental illustration">
+      <div class="sun"></div><div class="road"></div>
+      <div class="hero-car"><span>SG</span></div>
+      <p>DRIVE YOUR WAY</p>
+    </div>
   </section>
 
   <section class="contact-strip" id="contact">
@@ -122,7 +124,7 @@
       <div class="form-row"><label>Rent per day (₹)<input id="carPrice" type="number" min="1" step="1" required placeholder="1800"></label><label>Seats<input id="carSeats" type="number" min="1" max="20" value="5"></label></div>
       <div class="form-row"><label>Fuel type<select id="carFuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select></label><label>Transmission<select id="carTransmission"><option>Manual</option><option>Automatic</option></select></label></div>
       <label>Availability<select id="carAvailable"><option value="true">Available</option><option value="false">On rent / unavailable</option></select></label>
-      <label>Car photo<input id="carPhoto" type="file" accept="image/*"></label><p class="tiny-note">Use a clear photo. Maximum recommended size: 5 MB.</p>
+      <label>Car photos (select multiple)<input id="carPhoto" type="file" accept="image/*" multiple></label><p class="tiny-note">You can select several photos at once. Each photo must be under 8 MB. When editing, new photos will be added to the existing gallery.</p>
       <button class="button button-gold full" type="submit">Save Car</button><p class="form-message" id="carMessage" aria-live="polite"></p>
     </form>
   </section>
