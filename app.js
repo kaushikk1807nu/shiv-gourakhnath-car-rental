@@ -84,10 +84,11 @@
       `Message: ${encodeURIComponent($("customerMessage").value)}%0A` +
       `Please confirm availability and rental details.`;
 
-    const chooser =
-      `https://wa.me/${numbers[0]}?text=${message}`;
-
-    window.open(chooser, "_blank", "noopener");
+    window.open(
+      `https://wa.me/${numbers[0]}?text=${message}`,
+      "_blank",
+      "noopener"
+    );
 
     $("bookingMessage").textContent =
       "WhatsApp opened. Please send the message to complete your enquiry.";
@@ -129,7 +130,6 @@
 
     if (!galleryViewer) {
       galleryViewer = document.createElement("div");
-
       galleryViewer.id = "photoViewer";
 
       galleryViewer.style.cssText = `
@@ -192,13 +192,11 @@
       galleryViewer.querySelector(".gallery-close").onclick =
         closePhotoGallery;
 
-      galleryViewer.querySelector(".gallery-prev").onclick = () => {
+      galleryViewer.querySelector(".gallery-prev").onclick = () =>
         changeGalleryPhoto(-1);
-      };
 
-      galleryViewer.querySelector(".gallery-next").onclick = () => {
+      galleryViewer.querySelector(".gallery-next").onclick = () =>
         changeGalleryPhoto(1);
-      };
 
       galleryViewer.addEventListener("click", e => {
         if (e.target === galleryViewer) closePhotoGallery();
@@ -251,17 +249,9 @@
   }
 
   function galleryKeyboard(e) {
-    if (e.key === "Escape") {
-      closePhotoGallery();
-    }
-
-    if (e.key === "ArrowRight") {
-      changeGalleryPhoto(1);
-    }
-
-    if (e.key === "ArrowLeft") {
-      changeGalleryPhoto(-1);
-    }
+    if (e.key === "Escape") closePhotoGallery();
+    if (e.key === "ArrowRight") changeGalleryPhoto(1);
+    if (e.key === "ArrowLeft") changeGalleryPhoto(-1);
   }
 
   // CUSTOMER CAR LISTING
@@ -285,14 +275,15 @@
 
       return `
         <article class="car-card">
-
           <div class="car-gallery">
 
             ${photos.length ? `
               <button type="button"
                 class="car-photo gallery-open"
                 data-car="${esc(c.id)}"
-                data-photo="0">
+                data-photo="0"
+                style="position:relative;display:block;width:100%;
+                padding:0;border:0;cursor:zoom-in;">
 
                 <img src="${esc(photos[0])}"
                   alt="${esc(c.name)}">
@@ -307,22 +298,17 @@
 
               ${photos.length > 1 ? `
                 <div class="car-thumbs">
-
                   ${photos.map((url, i) => `
                     <button type="button"
                       class="car-thumb ${i === 0 ? "active" : ""}"
                       data-gallery="${esc(c.id)}"
                       data-photo="${i}"
                       aria-label="View photo ${i + 1}">
-
                       <img src="${esc(url)}" alt="">
-
                     </button>
                   `).join("")}
-
                 </div>
               ` : ""}
-
             ` : `
               <div class="car-photo">
                 <span class="car-placeholder">🚘</span>
@@ -332,7 +318,6 @@
           </div>
 
           <div class="car-info">
-
             <h3>${esc(c.name)}</h3>
 
             <p class="car-meta">
@@ -342,7 +327,6 @@
             </p>
 
             <div class="car-bottom">
-
               <span class="price">
                 ₹${Number(c.price_per_day).toLocaleString("en-IN")}
                 <small>/ day</small>
@@ -351,34 +335,26 @@
               <span class="availability ${c.is_available ? "" : "busy"}">
                 ${c.is_available ? "Available" : "On rent"}
               </span>
-
             </div>
 
             <button class="button button-gold"
               data-book="${esc(c.id)}"
               ${c.is_available ? "" : "disabled"}>
-
               ${c.is_available
                 ? "Request on WhatsApp →"
                 : "Currently unavailable"}
-
             </button>
-
           </div>
-
         </article>
       `;
     }).join("");
 
-    // Open full-screen gallery
+    // PHOTO CLICK EVENTS
 
     grid.querySelectorAll(".gallery-open, [data-gallery]")
       .forEach(b => {
-
         b.addEventListener("click", () => {
-
           const carId = b.dataset.car || b.dataset.gallery;
-
           const car = cars.find(c => c.id === carId);
 
           if (!car) return;
@@ -389,42 +365,29 @@
           openPhotoGallery(car.name, photos, index);
 
           const card = b.closest(".car-card");
+          const main = card?.querySelector(".car-photo img");
 
-          if (card) {
-            const main = card.querySelector(".car-photo img");
+          if (main) main.src = photos[index];
 
-            if (main) {
-              main.src = photos[index];
-            }
-
-            card.querySelectorAll("[data-gallery]")
-              .forEach(x => {
-                x.classList.toggle("active", x === b);
-              });
-          }
+          card?.querySelectorAll("[data-gallery]")
+            .forEach(x => x.classList.toggle("active", x === b));
         });
       });
 
-    // Booking buttons
+    // BOOKING BUTTONS
 
     grid.querySelectorAll("[data-book]").forEach(b => {
-
       b.addEventListener("click", () => {
-
         $("bookingCar").value = b.dataset.book;
 
         $("bookingTitle").textContent =
           `Request ${cars.find(c => c.id === b.dataset.book)?.name || "this car"}`;
 
         $("bookingMessage").textContent = "";
-
         $("bookingForm").reset();
-
         $("bookingCar").value = b.dataset.book;
 
-        $("pickupDate").min =
-          new Date().toISOString().slice(0, 10);
-
+        $("pickupDate").min = new Date().toISOString().slice(0, 10);
         $("returnDate").min = $("pickupDate").min;
 
         openModal("bookingModal");
@@ -465,7 +428,6 @@
     }
 
     cars = data || [];
-
     renderCars();
   }
 
@@ -494,36 +456,28 @@
 
   function renderOwner() {
     $("totalCars").textContent = cars.length;
-
     $("availableCars").textContent =
       cars.filter(c => c.is_available).length;
-
     $("rentedCars").textContent =
       cars.filter(c => !c.is_available).length;
-
     $("totalRentals").textContent = rentals.length;
 
     $("ownerCars").innerHTML = cars.length
       ? cars.map(c => `
         <div class="owner-row">
-
           ${carPhotoList(c).length
             ? `<img src="${esc(carPhotoList(c)[0])}" alt="">`
             : '<span class="empty-car">🚘</span>'}
 
           <div class="row-main">
-
             <strong>${esc(c.name)}</strong>
-
             <small>
               ₹${Number(c.price_per_day).toLocaleString("en-IN")}/day ·
               ${c.is_available ? "Available" : "On rent / unavailable"}
             </small>
-
           </div>
 
           <div class="row-actions">
-
             <button class="small-button"
               data-edit-car="${c.id}">Edit</button>
 
@@ -534,9 +488,7 @@
 
             <button class="small-button danger"
               data-delete-car="${c.id}">Delete</button>
-
           </div>
-
         </div>
       `).join("")
       : '<p class="muted">No cars added yet. Tap “Add Car” to add your first vehicle.</p>';
@@ -544,9 +496,7 @@
     $("ownerRentals").innerHTML = rentals.length
       ? rentals.map(r => `
         <div class="owner-row">
-
           <div class="row-main">
-
             <strong>
               ${esc(r.customer_name)} ·
               ${esc(cars.find(c => c.id === r.car_id)?.name || "Car")}
@@ -573,7 +523,6 @@
                 Agreement document
               </a>`
               : ""}
-
           </div>
 
           <div class="row-actions">
@@ -582,7 +531,6 @@
               Mark returned
             </button>
           </div>
-
         </div>
       `).join("")
       : '<p class="muted">No rental records yet. Add a rental when a customer takes a car.</p>';
@@ -627,7 +575,6 @@
     document.body.style.overflow = "";
 
     showOwner(true);
-
     await loadOwner();
   });
 
@@ -639,18 +586,15 @@
 
   $("addCarButton").onclick = () => {
     editingCar = null;
-
     $("carForm").reset();
     $("carId").value = "";
     $("carModalTitle").textContent = "Add a car";
     $("carMessage").textContent = "";
-
     openModal("carModal");
   };
 
   function editCar(id) {
     const c = cars.find(x => x.id === id);
-
     if (!c) return;
 
     editingCar = c;
@@ -685,22 +629,17 @@
       });
 
     if (error) throw error;
-
     return path;
   }
 
   $("carForm").onsubmit = async e => {
     e.preventDefault();
-
     $("carMessage").textContent = "Saving…";
 
     try {
       const id = $("carId").value || crypto.randomUUID();
-
       let photo = editingCar?.photo_path || null;
-
       const selected = [...$("carPhoto").files];
-
       let photo_url = editingCar?.photo_url || null;
 
       const firstStoredAsMain = selected.length > 0 && !photo;
@@ -740,7 +679,6 @@
 
       for (let i = 0; i < selected.length; i++) {
         const f = selected[i];
-
         if (i === 0 && firstStoredAsMain) continue;
 
         const path = await uploadFile(
@@ -767,7 +705,6 @@
 
       $("carModal").hidden = true;
       document.body.style.overflow = "";
-
       $("ownerNotice").textContent = "Car saved successfully.";
 
       await loadOwner();
@@ -796,9 +733,7 @@
   }
 
   async function deleteCar(id) {
-    if (!confirm("Delete this car from the website? Existing rental history may still refer to it.")) {
-      return;
-    }
+    if (!confirm("Delete this car from the website? Existing rental history may still refer to it.")) return;
 
     const { error } = await db
       .from("cars")
@@ -828,7 +763,6 @@
     ).join("");
 
     $("rentalMessage").textContent = "";
-
     openModal("rentalModal");
   };
 
@@ -840,7 +774,6 @@
 
     try {
       const id = crypto.randomUUID();
-
       const customerFile = $("customerPhoto").files[0];
       const agreement = $("agreementFile").files[0];
 
@@ -878,10 +811,7 @@
         throw new Error("End date must be on or after start date.");
       }
 
-      const { error } = await db
-        .from("rentals")
-        .insert(row);
-
+      const { error } = await db.from("rentals").insert(row);
       if (error) throw error;
 
       await db.from("cars")
@@ -890,7 +820,6 @@
 
       $("rentalModal").hidden = true;
       document.body.style.overflow = "";
-
       $("ownerNotice").textContent = "Rental record saved.";
 
       await loadOwner();
@@ -903,15 +832,11 @@
 
   async function returnRental(id) {
     const r = rentals.find(x => x.id === id);
-
     if (!r) return;
 
-    if (!confirm("Mark this rental as returned and make the car available?")) {
-      return;
-    }
+    if (!confirm("Mark this rental as returned and make the car available?")) return;
 
-    const { error } = await db
-      .from("rentals")
+    const { error } = await db.from("rentals")
       .update({ status: "Returned" })
       .eq("id", id);
 
