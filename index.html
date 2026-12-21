@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Self-drive car rentals in Sector 75, Faridabad. Browse cars and request a booking on WhatsApp.">
+  <title>Shiv Gourakhnath Car Rental | Self Drive Cars</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home" aria-label="Shiv Gourakhnath Car Rental home">
+    <span class="brand-mark">SG</span>
+    <span><strong>Shiv Gourakhnath</strong><small>CAR RENTAL</small></span>
+  </a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+  <nav id="mainNav">
+    <a href="#home">Home</a><a href="#cars">Our Cars</a><a href="#how">How It Works</a><a href="#contact">Contact</a>
+    <button class="button button-outline nav-owner" id="ownerOpen">Owner Login</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-copy">
+      <p class="eyebrow">SELF-DRIVE CAR RENTALS · FARIDABAD</p>
+      <h1>Your Journey,<br><em>Your Freedom.</em></h1>
+      <p class="hero-lead">Find the right car for your next trip. Simple booking, clear daily rates and personal support.</p>
+      <div class="hero-points"><span>✓ Well-maintained cars</span><span>✓ Affordable daily rates</span><span>✓ Easy WhatsApp booking</span></div>
+      <a class="button button-gold" href="#cars">Explore Cars <span>→</span></a>
+    </div>
+    <div class="hero-art" aria-label="Car rental illustration">
+      <div class="sun"></div><div class="road"></div>
+      <div class="hero-car"><span>SG</span></div>
+      <p>DRIVE YOUR WAY</p>
+    </div>
+  </section>
+
+  <section class="contact-strip" id="contact">
+    <div><span class="strip-icon">⌖</span><span><small>VISIT US</small><strong>Sector 75, Faridabad, Haryana</strong></span></div>
+    <div><span class="strip-icon whatsapp-icon">◉</span><span><small>CALL / WHATSAPP</small><strong>89506 70381 · 94161 37414</strong></span></div>
+  </section>
+
+  <section class="section" id="cars">
+    <div class="section-heading"><p class="eyebrow">CHOOSE YOUR RIDE</p><h2>Our Cars</h2><p>Browse the fleet and send us your preferred dates.</p></div>
+    <div id="carsGrid" class="cars-grid">
+      <div class="empty-state"><div class="empty-car">🚘</div><h3>Cars will appear here</h3><p>Our team is updating the fleet. Please contact us on WhatsApp for current availability.</p></div>
+    </div>
+  </section>
+
+  <section class="how-section" id="how">
+    <div class="section-heading"><p class="eyebrow">QUICK & SIMPLE</p><h2>How It Works</h2></div>
+    <div class="steps">
+      <article><b>01</b><span class="step-icon">🚗</span><h3>Choose your car</h3><p>Explore vehicles and daily rental rates.</p></article>
+      <article><b>02</b><span class="step-icon">💬</span><h3>Send a request</h3><p>Choose dates and send your request on WhatsApp.</p></article>
+      <article><b>03</b><span class="step-icon">✓</span><h3>Confirm with us</h3><p>We will contact you to confirm availability and details.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="brand footer-brand"><span class="brand-mark">SG</span><span><strong>Shiv Gourakhnath</strong><small>CAR RENTAL</small></span></div>
+  <p>Self-drive car rentals in Sector 75, Faridabad.</p>
+  <div class="footer-links"><a href="https://wa.me/918950670381" target="_blank" rel="noopener">WhatsApp 89506 70381</a><a href="https://wa.me/919416137414" target="_blank" rel="noopener">WhatsApp 94161 37414</a></div>
+  <small>© <span id="year"></span> Shiv Gourakhnath Car Rental</small>
+</footer>
+
+<div class="modal-backdrop" id="ownerModal" hidden>
+  <section class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <p class="eyebrow">PRIVATE OWNER AREA</p><h2 id="loginTitle">Owner Login</h2>
+    <p class="muted">Sign in to manage cars, rentals and private documents.</p>
+    <form id="loginForm">
+      <label>Email address<input type="email" id="loginEmail" autocomplete="username" required placeholder="Owner email"></label>
+      <label>Password<input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Password"></label>
+      <button class="button button-gold full" type="submit">Sign in</button>
+      <p class="form-message" id="loginMessage" aria-live="polite"></p>
+    </form>
+    <p class="tiny-note">Owner access only. Customer documents are not displayed publicly.</p>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="bookingModal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button>
+    <p class="eyebrow">WHATSAPP BOOKING REQUEST</p><h2 id="bookingTitle">Request this car</h2>
+    <form id="bookingForm">
+      <input type="hidden" id="bookingCar">
+      <label>Your name<input id="customerName" required maxlength="80" placeholder="Full name"></label>
+      <label>Mobile number<input id="customerPhone" type="tel" required inputmode="tel" maxlength="15" placeholder="Your phone number"></label>
+      <div class="form-row"><label>Pickup date<input id="pickupDate" type="date" required></label><label>Return date<input id="returnDate" type="date" required></label></div>
+      <label>Message (optional)<textarea id="customerMessage" rows="3" maxlength="500" placeholder="Any additional details"></textarea></label>
+      <button class="button button-gold full" type="submit">Continue to WhatsApp ↗</button>
+      <p class="tiny-note">This is a booking enquiry, not a confirmed reservation. The owner will confirm availability.</p>
+      <p class="form-message" id="bookingMessage" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+
+<section class="owner-app" id="ownerApp" hidden>
+  <div class="owner-top"><a class="brand" href="#"><span class="brand-mark">SG</span><span><strong>Owner Portal</strong><small>SHIV GOURAKHNATH CAR RENTAL</small></span></a><button class="button button-outline" id="logoutButton">Log out</button></div>
+  <div class="owner-wrap">
+    <div class="owner-heading"><div><p class="eyebrow">PRIVATE MANAGEMENT</p><h1>Owner Dashboard</h1><p class="muted">Manage your fleet and rental records from your phone.</p></div><button class="button button-gold" id="addCarButton">＋ Add Car</button></div>
+    <div class="stats" id="stats">
+      <article><small>Total cars</small><strong id="totalCars">0</strong></article>
+      <article><small>Available</small><strong id="availableCars">0</strong></article>
+      <article><small>On rent</small><strong id="rentedCars">0</strong></article>
+      <article><small>Rental records</small><strong id="totalRentals">0</strong></article>
+    </div>
+    <div class="owner-tabs"><button class="active" data-tab="carsPanel">Manage Cars</button><button data-tab="rentalsPanel">Rental Records</button></div>
+    <div id="ownerNotice" class="notice" aria-live="polite"></div>
+    <section class="owner-panel" id="carsPanel"><div class="panel-title"><h2>Your Cars</h2><span class="muted">Add, edit or update availability</span></div><div id="ownerCars" class="owner-list"><p class="muted">Loading cars…</p></div></section>
+    <section class="owner-panel" id="rentalsPanel" hidden><div class="panel-title"><h2>Rental Records</h2><button class="button button-gold" id="addRentalButton">＋ Add Rental</button></div><div id="ownerRentals" class="owner-list"><p class="muted">No rental records yet.</p></div></section>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="carModal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="carModalTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button><p class="eyebrow">FLEET MANAGEMENT</p><h2 id="carModalTitle">Add a car</h2>
+    <form id="carForm">
+      <input type="hidden" id="carId">
+      <label>Car name / model<input id="carName" required maxlength="100" placeholder="e.g. Maruti Swift"></label>
+      <div class="form-row"><label>Rent per day (₹)<input id="carPrice" type="number" min="1" step="1" required placeholder="1800"></label><label>Seats<input id="carSeats" type="number" min="1" max="20" value="5"></label></div>
+      <div class="form-row"><label>Fuel type<select id="carFuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option></select></label><label>Transmission<select id="carTransmission"><option>Manual</option><option>Automatic</option></select></label></div>
+      <label>Availability<select id="carAvailable"><option value="true">Available</option><option value="false">On rent / unavailable</option></select></label>
+      <label>Car photo<input id="carPhoto" type="file" accept="image/*"></label><p class="tiny-note">Use a clear photo. Maximum recommended size: 5 MB.</p>
+      <button class="button button-gold full" type="submit">Save Car</button><p class="form-message" id="carMessage" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="rentalModal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rentalModalTitle">
+    <button class="modal-close" data-close aria-label="Close">×</button><p class="eyebrow">PRIVATE RENTAL RECORD</p><h2 id="rentalModalTitle">Add rental</h2>
+    <form id="rentalForm">
+      <label>Car<select id="rentalCar" required></select></label>
+      <label>Customer name<input id="rentalCustomer" required maxlength="100"></label>
+      <label>Customer phone<input id="rentalPhone" type="tel" maxlength="20"></label>
+      <div class="form-row"><label>From date<input id="rentalFrom" type="date" required></label><label>To date<input id="rentalTo" type="date" required></label></div>
+      <label>Total rent (₹)<input id="rentalAmount" type="number" min="0" step="1"></label>
+      <label>Customer photo<input id="customerPhoto" type="file" accept="image/*"></label>
+      <label>Agreement document (photo or PDF)<input id="agreementFile" type="file" accept="image/*,.pdf,application/pdf"></label>
+      <label>Other notes<textarea id="rentalNotes" rows="2" maxlength="1000"></textarea></label>
+      <button class="button button-gold full" type="submit">Save Rental Record</button><p class="tiny-note">Uploaded customer documents are stored in private owner-only storage.</p>
+      <p class="form-message" id="rentalMessage" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

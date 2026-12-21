@@ -1,0 +1,68 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const numbers = window.WHATSAPP_NUMBERS || ["918950670381","919416137414"];
+  const configured = () => window.supabase && window.SUPABASE_URL?.startsWith("https://") && !window.SUPABASE_URL.includes("YOUR_") && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes("YOUR_");
+  const db = configured() ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
+  let cars = [], rentals = [], editingCar = null;
+
+  $("year").textContent = new Date().getFullYear();
+  const nav = $("mainNav");
+  $("menuToggle").addEventListener("click", () => { const open = nav.classList.toggle("open"); $("menuToggle").setAttribute("aria-expanded", String(open)); });
+  nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+  const openModal = id => { $(id).hidden = false; document.body.style.overflow = "hidden"; };
+  const closeModal = el => { el.closest(".modal-backdrop").hidden = true; document.body.style.overflow = ""; };
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b)));
+  document.querySelectorAll(".modal-backdrop").forEach(back => back.addEventListener("click", e => { if(e.target === back) { back.hidden = true; document.body.style.overflow = ""; } }));
+  $("ownerOpen").addEventListener("click", () => { if(db) openModal("ownerModal"); else alert("Owner portal setup is not complete yet. Please follow the SETUP.md instructions to connect Supabase."); });
+  $("bookingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const from = $("pickupDate").value, to = $("returnDate").value;
+    if (to < from) { $("bookingMessage").textContent = "Return date must be on or after pickup date."; return; }
+    const car = cars.find(c => c.id === $("bookingCar").value);
+    const message = `Hello Shiv Gourakhnath Car Rental,%0A I would like to request a booking.%0A Car: ${encodeURIComponent(car?.name || $("bookingCar").value)}%0A Name: ${encodeURIComponent($("customerName").value)}%0A Phone: ${encodeURIComponent($("customerPhone").value)}%0A Pickup: ${from}%0A Return: ${to}%0A Message: ${encodeURIComponent($("customerMessage").value)}%0A Please confirm availability and rental details.`;
+    const chooser = numbers.length > 1 ? `https://wa.me/${numbers[0]}?text=${message}` : `https://wa.me/${numbers[0]}?text=${message}`;
+    window.open(chooser, "_blank", "noopener");
+    $("bookingMessage").textContent = "WhatsApp opened. Please send the message to complete your enquiry.";
+  });
+  function renderCars() {
+    const grid = $("carsGrid");
+    if (!cars.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-car">🚘</div><h3>Cars will appear here</h3><p>Our team is updating the fleet. Please contact us on WhatsApp for current availability.</p></div>'; return; }
+    grid.innerHTML = cars.map(c => `<article class="car-card"><div class="car-photo">${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="${esc(c.name)}">` : '<span class="car-placeholder">🚘</span>'}</div><div class="car-info"><h3>${esc(c.name)}</h3><p class="car-meta">${Number(c.seats)||5} Seater · ${esc(c.fuel||"Fuel")} · ${esc(c.transmission||"")}</p><div class="car-bottom"><span class="price">₹${Number(c.price_per_day).toLocaleString("en-IN")} <small>/ day</small></span><span class="availability ${c.is_available ? "" : "busy"}">${c.is_available ? "Available" : "On rent"}</span></div><button class="button button-gold" data-book="${esc(c.id)}" ${c.is_available ? "" : "disabled"}>${c.is_available ? "Request on WhatsApp →" : "Currently unavailable"}</button></div></article>`).join("");
+    grid.querySelectorAll("[data-book]").forEach(b => b.addEventListener("click", () => { $("bookingCar").value = b.dataset.book; $("bookingTitle").textContent = `Request ${cars.find(c=>c.id===b.dataset.book)?.name || "this car"}`; $("bookingMessage").textContent=""; $("bookingForm").reset(); $("bookingCar").value=b.dataset.book; $("pickupDate").min=new Date().toISOString().slice(0,10); $("returnDate").min=$("pickupDate").min; openModal("bookingModal"); }));
+  }
+  $("pickupDate").addEventListener("change", () => { $("returnDate").min = $("pickupDate").value; if($("returnDate").value < $("pickupDate").value) $("returnDate").value = $("pickupDate").value; });
+  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function showOwner(show){$("ownerApp").hidden=!show;document.querySelector("main").hidden=show;document.querySelector(".site-header").hidden=show;document.querySelector(".site-footer").hidden=show;window.scrollTo(0,0);}
+  async function loadPublicCars(){ if(!db){renderCars();return;} const {data,error}=await db.from("cars").select("id,name,price_per_day,seats,fuel,transmission,is_available,photo_url").order("created_at",{ascending:false}); if(error){console.error(error);return;} cars=data||[];renderCars(); }
+  async function loadOwner(){
+    const [cr,rr]=await Promise.all([db.from("cars").select("*").order("created_at",{ascending:false}),db.from("rentals").select("*").order("created_at",{ascending:false})]);
+    if(cr.error||rr.error){$("ownerNotice").textContent=(cr.error||rr.error).message;return;}
+    cars=cr.data||[];rentals=rr.data||[];renderOwner();
+  }
+  function renderOwner(){
+    $("totalCars").textContent=cars.length;$("availableCars").textContent=cars.filter(c=>c.is_available).length;$("rentedCars").textContent=cars.filter(c=>!c.is_available).length;$("totalRentals").textContent=rentals.length;
+    $("ownerCars").innerHTML=cars.length?cars.map(c=>`<div class="owner-row">${c.photo_url?`<img src="${esc(c.photo_url)}" alt="">`:'<span class="empty-car">🚘</span>'}<div class="row-main"><strong>${esc(c.name)}</strong><small>₹${Number(c.price_per_day).toLocaleString("en-IN")}/day · ${c.is_available?"Available":"On rent / unavailable"}</small></div><div class="row-actions"><button class="small-button" data-edit-car="${c.id}">Edit</button><button class="small-button" data-toggle-car="${c.id}">${c.is_available?"Mark rented":"Mark available"}</button><button class="small-button danger" data-delete-car="${c.id}">Delete</button></div></div>`).join(""):'<p class="muted">No cars added yet. Tap “Add Car” to add your first vehicle.</p>';
+    $("ownerRentals").innerHTML=rentals.length?rentals.map(r=>`<div class="owner-row"><div class="row-main"><strong>${esc(r.customer_name)} · ${esc(cars.find(c=>c.id===r.car_id)?.name||"Car")}</strong><small>${esc(r.start_date)} to ${esc(r.end_date)} · ₹${Number(r.total_amount||0).toLocaleString("en-IN")} · ${esc(r.status||"Active")}</small><small>${esc(r.customer_phone||"")}</small>${r.customer_photo_path?`<a class="doc-link" href="#" data-private-file="${esc(r.customer_photo_path)}">Customer photo</a>`:""} ${r.agreement_path?`<a class="doc-link" href="#" data-private-file="${esc(r.agreement_path)}">Agreement document</a>`:""}</div><div class="row-actions"><button class="small-button" data-return-rental="${r.id}">Mark returned</button></div></div>`).join(""):'<p class="muted">No rental records yet. Add a rental when a customer takes a car.</p>';
+    $("ownerCars").querySelectorAll("[data-edit-car]").forEach(b=>b.onclick=()=>editCar(b.dataset.editCar));
+    $("ownerCars").querySelectorAll("[data-toggle-car]").forEach(b=>b.onclick=()=>toggleCar(b.dataset.toggleCar));
+    $("ownerCars").querySelectorAll("[data-delete-car]").forEach(b=>b.onclick=()=>deleteCar(b.dataset.deleteCar));
+    $("ownerRentals").querySelectorAll("[data-return-rental]").forEach(b=>b.onclick=()=>returnRental(b.dataset.returnRental));
+    $("ownerRentals").querySelectorAll("[data-private-file]").forEach(b=>b.onclick=e=>{e.preventDefault();privateFile(b.dataset.privateFile);});
+  }
+  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});if(error){$("loginMessage").textContent=error.message;return;} $("ownerModal").hidden=true;document.body.style.overflow="";showOwner(true);await loadOwner();});
+  $("logoutButton").onclick=async()=>{await db.auth.signOut();showOwner(false);};
+  $("addCarButton").onclick=()=>{editingCar=null;$("carForm").reset();$("carId").value="";$("carModalTitle").textContent="Add a car";$("carMessage").textContent="";openModal("carModal");};
+  function editCar(id){const c=cars.find(x=>x.id===id);if(!c)return;editingCar=c;$("carId").value=c.id;$("carName").value=c.name;$("carPrice").value=c.price_per_day;$("carSeats").value=c.seats||5;$("carFuel").value=c.fuel||"Petrol";$("carTransmission").value=c.transmission||"Manual";$("carAvailable").value=String(c.is_available);$("carPhoto").value="";$("carModalTitle").textContent="Edit car";$("carMessage").textContent="";openModal("carModal");}
+  async function uploadFile(file,path,bucket){if(!file)return null;if(file.size>8*1024*1024)throw new Error("Please choose a file smaller than 8 MB.");const {error}=await db.storage.from(bucket).upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;return path;}
+  $("carForm").onsubmit=async e=>{e.preventDefault();$("carMessage").textContent="Saving…";try{const id=$("carId").value||crypto.randomUUID();let photo=editingCar?.photo_path||null;const f=$("carPhoto").files[0];if(f)photo=await uploadFile(f,`cars/${id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`,"car-photos");let photo_url=editingCar?.photo_url||null;if(photo){const {data}=db.storage.from("car-photos").getPublicUrl(photo);photo_url=data.publicUrl;}const record={name:$("carName").value.trim(),price_per_day:Number($("carPrice").value),seats:Number($("carSeats").value)||5,fuel:$("carFuel").value,transmission:$("carTransmission").value,is_available:$("carAvailable").value==="true",photo_path:photo,photo_url};const result=editingCar?await db.from("cars").update(record).eq("id",id):await db.from("cars").insert({id,...record});if(result.error)throw result.error;$("carModal").hidden=true;document.body.style.overflow="";$("ownerNotice").textContent="Car saved successfully.";await loadOwner();renderCars();}catch(err){$("carMessage").textContent=err.message;}};
+  async function toggleCar(id){const c=cars.find(x=>x.id===id);const {error}=await db.from("cars").update({is_available:!c.is_available}).eq("id",id);if(error){$("ownerNotice").textContent=error.message;return;}await loadOwner();renderCars();}
+  async function deleteCar(id){if(!confirm("Delete this car from the website? Existing rental history may still refer to it."))return;const {error}=await db.from("cars").delete().eq("id",id);if(error){$("ownerNotice").textContent=error.message;return;}await loadOwner();renderCars();}
+  $("addRentalButton").onclick=()=>{if(!cars.length){$("ownerNotice").textContent="Add a car before creating a rental record.";return;}$("rentalForm").reset();$("rentalCar").innerHTML=cars.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");$("rentalMessage").textContent="";openModal("rentalModal");};
+  $("rentalForm").onsubmit=async e=>{e.preventDefault();$("rentalMessage").textContent="Saving rental and documents…";try{const id=crypto.randomUUID(),customerFile=$("customerPhoto").files[0],agreement=$("agreementFile").files[0];const cp=customerFile?await uploadFile(customerFile,`rentals/${id}/customer-${Date.now()}-${customerFile.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`,"private-documents"):null;const ap=agreement?await uploadFile(agreement,`rentals/${id}/agreement-${Date.now()}-${agreement.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`,"private-documents"):null;const row={id,car_id:$("rentalCar").value,customer_name:$("rentalCustomer").value.trim(),customer_phone:$("rentalPhone").value,start_date:$("rentalFrom").value,end_date:$("rentalTo").value,total_amount:Number($("rentalAmount").value)||0,customer_photo_path:cp,agreement_path:ap,notes:$("rentalNotes").value,status:"Active"};if(row.end_date<row.start_date)throw new Error("End date must be on or after start date.");const {error}=await db.from("rentals").insert(row);if(error)throw error;await db.from("cars").update({is_available:false}).eq("id",row.car_id);$("rentalModal").hidden=true;document.body.style.overflow="";$("ownerNotice").textContent="Rental record saved.";await loadOwner();renderCars();}catch(err){$("rentalMessage").textContent=err.message;}};
+  async function returnRental(id){const r=rentals.find(x=>x.id===id);if(!r)return;if(!confirm("Mark this rental as returned and make the car available?"))return;const {error}=await db.from("rentals").update({status:"Returned"}).eq("id",id);if(error){$("ownerNotice").textContent=error.message;return;}await db.from("cars").update({is_available:true}).eq("id",r.car_id);await loadOwner();renderCars();}
+  async function privateFile(path){const {data,error}=await db.storage.from("private-documents").createSignedUrl(path,90);if(error){$("ownerNotice").textContent=error.message;return;}window.open(data.signedUrl,"_blank","noopener");}
+  document.querySelectorAll(".owner-tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".owner-tabs button").forEach(x=>x.classList.toggle("active",x===b));$("carsPanel").hidden=b.dataset.tab!=="carsPanel";$("rentalsPanel").hidden=b.dataset.tab!=="rentalsPanel";});
+  $("addRentalButton").addEventListener("click",()=>{$("rentalFrom").min=new Date().toISOString().slice(0,10);});
+  loadPublicCars();
+  if(db) db.auth.getSession().then(async({data})=>{if(data.session){showOwner(true);await loadOwner();}});
+})();
